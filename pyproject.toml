@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nibras"
+version = "1.0.0"
+description = "Non-invasive EEG brain-computer interface for assistive communication using motor imagery"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "Ahmed Ibrahim" },
+  { name = "Tareq Ghazi" },
+  { name = "Anas Houri" },
+  { name = "ElMoatez Billah Nagoudi" },
+]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scipy>=1.10",
+  "scikit-learn>=1.3",
+  "pyriemann>=0.6",
+  "xgboost>=2.0",
+]
+
+[project.optional-dependencies]
+deep = ["tensorflow>=2.15"]
+llm = ["transformers>=4.40", "torch>=2.2"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools]
+packages = ["nibras"]

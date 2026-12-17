@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Nibras"
+repository-code: "https://github.com/AhmedYasserIbrahim/Nibras"
+license: MIT
+authors:
+  - family-names: Ibrahim
+    given-names: Ahmed
+  - family-names: Ghazi
+    given-names: Tareq
+  - family-names: Houri
+    given-names: Anas
+  - family-names: Nagoudi
+    given-names: ElMoatez Billah
+preferred-citation:
+  type: conference-paper
+  title: "Nibras: A Non-Invasive EEG Brain–Computer Interface for Assistive Communication in Non-Verbal Individuals"
+  authors:
+    - family-names: Ibrahim
+      given-names: Ahmed
+    - family-names: Ghazi
+      given-names: Tareq
+    - family-names: Houri
+      given-names: Anas
+    - family-names: Nagoudi
+      given-names: ElMoatez Billah
+  collection-title: "2026 IEEE International Conference on AI and Data Analytics (ICAD)"
+  conference:
+    name: "IEEE ICAD 2026"
+    city: Boston
+    country: US
+  year: 2026
+  url: "https://ieeexplore.ieee.org/document/11691955"

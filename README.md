@@ -1,126 +1,145 @@
 # Nibras
-## 🧠 EEG-Based Communication System for Non-Verbal Individuals  
-**Senior Project – CS499**  
-Prince Sultan University 
 
----
+**A non-invasive EEG brain–computer interface for assistive communication in non-verbal individuals.**
 
-## ❓ Problem Statement
-Communication is a fundamental human right, yet many individuals with severe disabilities (mute, paralyzed, blind) are unable to express themselves verbally or through movement. While EEG-based brain–computer interfaces (BCIs) have shown promise in enabling communication, most existing solutions depend on visual stimuli (e.g., flashing letters) or speech-motor imagery, which excludes parts of this population. There is a need for an accessible system that uses **pure motor imagery** of distinct actions to map directly to letters, allowing individuals to build words and sentences without reliance on speech or vision.
+Nibras decodes imagined movements from a 14-channel consumer EEG headset and turns them into text and speech. Each of eight motor-imagery actions maps to one of the eight most frequent letters in English. A small local language model completes and corrects the resulting letter sequence. The system needs no visual stimulus and no physical movement, so it remains usable for people who cannot see a flashing speller or control their muscles.
 
----
+Published at the 2026 IEEE International Conference on AI and Data Analytics (ICAD 2026), Boston, oral presentation. [IEEE Xplore](https://ieeexplore.ieee.org/document/11691955)
 
-## 🎯 Project Objectives (Chronological)
-1. Conduct a **literature review** on EEG-based spellers and motor imagery.  
-2. Define the **set of imagined actions** and finalize system requirements.  
-3. Design and implement a **data collection pipeline**.  
-4. Collect EEG data from multiple volunteers to build a **custom dataset**.  
-5. Train and evaluate **ML models** (CNN, RNN, etc.) for classification.  
-6. Build an **MVP prototype interface** for spelling letters into words.  
-7. Write a **research paper** documenting methodology, experiments, and findings.  
-8. Deliver the **final presentation and report**.  
+![Nibras pipeline](docs/figures/pipeline.png)
 
----
+## Results
 
-## 📚 Earlier/Similar Work
+The filter-bank Riemannian tangent-space model with an SVM classifier reached **92.8% accuracy** on eight motor-imagery classes, with a classifier inference time of **0.29 ms per window**.
 
-- ### [**EEG-Based Brain-Computer Interfaces Using Motor-Imagery: Techniques and Challenges** (2019)](https://www.mdpi.com/1424-8220/19/6/1423)  
-This paper reviews how motor imagery (MI) can be used in brain-computer interfaces. It explains how imagining limb movements changes EEG rhythms and outlines methods for processing and classifying these signals, such as preprocessing, feature extraction, and machine learning. It also discusses the main challenges, like signal noise and differences between users. This work is relevant to us because it provides useful methods for handling EEG data and supports our focus on MI as the core of our communication system.
+### Global stratified split (Table IV)
 
-- ### [**A State-of-the-Art Review of EEG-Based Imagined Speech Decoding** (2022)](https://www.frontiersin.org/articles/10.3389/fnhum.2022.867281/full)  
-This review looks at research that uses EEG to decode imagined speech as a way for people with disabilities to communicate. Most of the surveyed work relies on imagined speech (silently thinking words) instead of motor imagery, which is our approach. Many studies used older models like SVM and often had low accuracy, especially for multi-class tasks. Even so, the paper is a useful benchmark, giving us results to compare against and showing the advantages of choosing MI over imagined speech.
+| Model | Accuracy | Precision | Recall | Macro F1 | Inference (ms) |
+|---|---|---|---|---|---|
+| Logistic regression | 0.301 | 0.312 | 0.311 | 0.312 | 0.079 |
+| XGBoost | 0.501 | 0.523 | 0.512 | 0.513 | 0.043 |
+| EEGNet | 0.338 | 0.440 | 0.345 | 0.354 | 1.659 |
+| EEG-TCNet | 0.284 | 0.376 | 0.315 | 0.274 | 1.151 |
+| FB Riemann TS + LR | 0.830 | 0.835 | 0.831 | 0.831 | 0.003 |
+| **FB Riemann TS + SVM** | **0.928** | **0.932** | **0.925** | **0.927** | 0.294 |
 
-- ### [**A study of motor imagery EEG classification based on feature fusion and attentional mechanisms** (2025)](https://www.frontiersin.org/articles/10.3389/fnhum.2025.1611229/full)  
-This recent paper proposes a deep learning model for motor imagery EEG classification. The model combines different features with attention mechanisms and achieves high accuracy while staying lightweight. Although it is not designed for our exact use case, it gives us ideas for building efficient models that can run in real time. We see this work as a helpful reference for designing and improving our own classification system.
+Inference time is the classifier forward pass per window and excludes feature extraction.
 
-- ### [**Perrikaryal EEG Gaming Demonstration** (2023)](https://spectrum.ieee.org/elden-ring-hands-free-controller)  
-Twitch streamer Perrikaryal showed how the **Emotiv EPOC X headset** can be used in real time to play *Elden Ring* with EEG signals. She mapped brain signal patterns to game actions, proving that online EEG classification is possible with consumer hardware. While not academic research, this demonstration is directly relevant to us because it uses the same headset and setup style we plan to use. It inspired our project and supports the feasibility of extending this approach from gaming to communication.
+<img src="docs/figures/performance_tradeoff.png" width="560" alt="Macro F1 against inference time for the six classifiers">
 
+### Cross-subject generalisation with calibration (Table V)
 
----
+Leave-one-subject-out: the model is trained on all other participants plus a fraction of the held-out participant's windows, then tested on the rest of that participant's windows.
 
-## 👥 Project Tasks and Group Contribution
-This project will be carried out jointly by the team:  
-- **Ahmed Ibrahim, Anas Houri, and Tareq Ghazi** – Senior CS students at Prince Sultan University, all with backgrounds in AI/ML/NLP.  
-- Supervised by **Dr. Moataz Billah Nagoudi**, an NLP expert with widely used models.  
+| Calibration | Model | Accuracy | Precision | Recall | Macro F1 |
+|---|---|---|---|---|---|
+| 0% | FB Riemann TS + LR | 0.124 | 0.197 | 0.061 | 0.070 |
+| 0% | FB Riemann TS + SVM | 0.090 | 0.117 | 0.048 | 0.042 |
+| 25% | FB Riemann TS + LR | 0.668 | 0.413 | 0.373 | 0.387 |
+| 25% | FB Riemann TS + SVM | 0.813 | 0.679 | 0.647 | 0.649 |
+| 50% | FB Riemann TS + LR | 0.773 | 0.542 | 0.516 | 0.525 |
+| 50% | FB Riemann TS + SVM | 0.925 | 0.909 | 0.899 | 0.899 |
 
-At this stage, the work is considered **group-level contribution**; task-level breakdown will be added later.
+Neither model generalises to an unseen user without calibration. With 50% of a new user's data for calibration, the SVM recovers a macro F1 of 0.90. This matches the usual deployment pattern for assistive BCIs: pretrain on a population, then calibrate per user.
 
----
+## Method
 
-## 📅 Project Execution Plan with Milestones
+**Data collection.** 11 healthy volunteers wore an Emotiv EPOC X (14 channels, 10-20 placement, 256 Hz). Each volunteer recorded four of the eight actions, with at least 50 trials per action. A moderator gave the cue and marked failed trials during recording. After quality control the dataset contains 1,716 labelled windows. See [docs/dataset.md](docs/dataset.md).
 
-**Week 3–4 (September)**  
-- Team formation & idea confirmation  
-- Start literature review  
+**Windows.** Each window is 5 s long: 2 s before the cue and 3 s after it (14 × 1280 samples).
 
-**Week 5 (Mid-September)**  
-- Submit proposal (Form B)  
-- Finalize imagined actions and system requirements  
+**Features.** Each window is de-meaned and band-pass filtered into four bands: μ (8–12 Hz), low β (13–20 Hz), high β (20–30 Hz) and θ (4–7 Hz). An OAS-shrunk covariance matrix is estimated per band and projected onto the Riemannian tangent space. The four band vectors are concatenated (420 features) and standardised.
 
-**Week 7–8 (Late September)**  
-- System design & data collection pipeline implementation  
+**Classifiers.** Six models were compared under the same split: logistic regression and XGBoost on flattened raw windows, EEGNet and EEG-TCNet on raw windows, and logistic regression and an RBF SVM on the filter-bank tangent-space features.
 
-**Week 9–10 (Early October)**  
-- Pilot data collection (4–5 volunteers)  
-- Initial preprocessing and feature exploration  
+**Letters and words.** Predicted actions map to letters as follows:
 
-**Week 11–12 (Mid October)**  
-- Expanded data collection (target 12–15 volunteers, ~100 trials/action)  
-- Begin model training and evaluation  
+| Action | Letter | Action | Letter |
+|---|---|---|---|
+| Right hand grasp | E | Shoulder shrug | I |
+| Left hand grasp | T | Eyebrow raise | N |
+| Foot dorsiflexion | A | Lip purse | S |
+| Knee extension | O | Jaw clench | R |
 
-**Week 13 (Late October – Early November)**  
-- Continue model testing  
-- Refine dataset quality and address limitations  
+A few-shot prompted Qwen2-0.5B-Instruct model running on CPU turns the eight-letter sequence into the intended word (for example `NITE` → `NIGHT`, `ASSISTAN` → `ASSISTANT`). A text-to-speech stage then speaks the result.
 
-**Week 14 (Mid-November)**  
-- Prototype development (speller interface)  
-- Start drafting research paper  
+## Repository structure
 
-**Week 15 (End of November)**  
-- Finalize research paper and documentation  
-- Deliver final demo and presentation  
+```
+nibras/                 Python package
+  config.py             channels, marker codes, filter bank, action-to-letter map
+  data.py               EmotivPRO CSV loading and cue-locked windowing
+  features.py           filter-bank Riemannian tangent-space transformer
+  models.py             the six benchmarked classifiers
+  deep.py               EEGNet and EEG-TCNet (TensorFlow)
+  evaluation.py         global split and LOSO-with-calibration protocols
+  speller.py            action-to-letter mapping and LLM word completion
+scripts/
+  benchmark.py          reproduces Table IV
+  loso.py               reproduces Table V
+  complete_word.py      word completion demo
+notebooks/              the experiment notebooks behind the paper
+docs/                   dataset description, design notes, figures
+tests/                  tests on synthetic EEG
+```
 
----
+## Usage
 
-## 📦 Expected Deliverables
-- **Week 5:** Project proposal with objectives, methods, timeline  
-- **Week 8:** System design and functional data pipeline  
-- **Week 10:** Pilot dataset + preprocessing results  
-- **Week 12:** Expanded dataset + initial model results  
-- **Week 13:** Refined evaluation results, error analysis  
-- **Week 14:** MVP prototype + draft research paper  
-- **Week 15:** Final paper, documentation, and project presentation  
+```bash
+git clone https://github.com/AhmedYasserIbrahim/Nibras.git
+cd Nibras
+pip install -r requirements.txt
+```
 
----
+Arrange recordings as one folder per participant, each holding EmotivPRO CSV exports:
 
-## 💡 Motivation
-Our motivation is to **help people in need**, especially those with severe disabilities who cannot communicate verbally or physically. By leveraging our background in AI/ML and our access to EEG hardware, we aim to demonstrate that even within limited resources, **non-invasive BCIs** can make a tangible difference in accessibility and inclusivity.
+```
+data/
+  p1/  p1_rg_1.csv  p1_lg_1.csv  ...
+  p2/  ...
+```
 
----
+Run the experiments:
 
-## 🌟 Inspiration
-We were inspired by a Twitch streamer who successfully controlled a complex game (*Elden Ring*) using an EEG headset by mapping imagined actions to in-game commands. This showed that even consumer-grade EEG devices can support creative and impactful applications. We want to extend this idea into a socially meaningful domain: **accessible communication**.
+```bash
+python scripts/benchmark.py --data-root data/                         # Table IV
+python scripts/loso.py --data-root data/ --calibration 0 0.25 0.5     # Table V
+python scripts/complete_word.py NITE STORI ASSISTAN                   # word completion
+```
 
----
+Use the package directly:
 
-## ⚠️ Limitations & Considerations
-- **Signal noise and variability**: EEG signals are weak, noisy, and differ across individuals.  
-- **Overlap of motor imagery actions**: Some imagined movements may produce similar signals, making classification difficult.  
-- **Limited dataset size**: Collecting enough clean, labeled data within one semester may be challenging.  
-- **Hardware constraints**: Emotiv EPOC X has 14 channels—not as precise as clinical-grade EEG.  
+```python
+from nibras import load_dataset, evaluate_global, evaluate_loso, summarise
 
-We will also remain mindful of **data privacy and anonymization**, though the main emphasis is on technical limitations.
+data = load_dataset("data/")
+print(evaluate_global(data, "fb_ts_svm"))
+print(summarise(evaluate_loso(data, "fb_ts_svm", calibration_ratio=0.5)))
+```
 
----
+Run the tests with `pytest tests/`. They use synthetic EEG, so they run without the dataset.
 
-## ✅ Expected Outcomes
-- **Primary goal:** Demonstrate classification of **10 imagined actions mapped to 10 letters** with measurable accuracy.  
-- **Expected deliverables:** Dataset, trained ML models, MVP prototype, and a research paper.  
-- **Realistic expectation:** A proof-of-concept system showing feasibility, even if full accuracy is not achieved within the semester timeframe.  
+## Data availability
 
----
+The EEG recordings are not included. They were collected from volunteers for this study and are withheld to protect participant privacy.
 
-## 🔗 Relevant Links
-- [Execution Plan (GitHub)](https://github.com/AhmedYasserIbrahim/Nibras/blob/main/Execution_Plan.md)  
-- [EEG Headset Benchmark (GitHub)](https://github.com/AhmedYasserIbrahim/Nibras/blob/main/EEG_Headset_Benchmark.md)  
+## Citation
+
+```bibtex
+@inproceedings{ibrahim2026nibras,
+  title     = {Nibras: A Non-Invasive {EEG} Brain--Computer Interface for Assistive Communication in Non-Verbal Individuals},
+  author    = {Ibrahim, Ahmed and Ghazi, Tareq and Houri, Anas and Nagoudi, ElMoatez Billah},
+  booktitle = {2026 IEEE International Conference on AI and Data Analytics (ICAD)},
+  address   = {Boston, MA, USA},
+  year      = {2026},
+  url       = {https://ieeexplore.ieee.org/document/11691955}
+}
+```
+
+## Authors
+
+Ahmed Ibrahim, Tareq Ghazi and Anas Houri, Prince Sultan University, Riyadh. Supervised by Dr. ElMoatez Billah Nagoudi.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
